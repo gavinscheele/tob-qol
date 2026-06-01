@@ -54,8 +54,91 @@ public final class RoomInfoUtil
                 hundredths);
     }
 
-    public static RoomInfoBox createInfoBox(TheatreQOLPlugin plugin, TheatreQOLConfig config, BufferedImage image, String bossName, String time, String tooltip)
+    /**
+     * Parse a user-entered pace string like "1:23", "1:23.4", or "83" into game ticks.
+     * Returns 0 on null/empty/invalid input (treated as "no pace set").
+     */
+    public static int parsePaceTicks(String input)
     {
-        return new RoomInfoBox(image, plugin, config, bossName, time, tooltip);
+        if (input == null)
+        {
+            return 0;
+        }
+
+        String s = input.trim();
+        if (s.isEmpty())
+        {
+            return 0;
+        }
+
+        try
+        {
+            double totalSeconds;
+            int colonIdx = s.indexOf(':');
+            if (colonIdx < 0)
+            {
+                totalSeconds = Double.parseDouble(s);
+            }
+            else
+            {
+                int minutes = Integer.parseInt(s.substring(0, colonIdx));
+                double seconds = Double.parseDouble(s.substring(colonIdx + 1));
+                totalSeconds = minutes * 60.0 + seconds;
+            }
+
+            if (totalSeconds <= 0)
+            {
+                return 0;
+            }
+
+            return (int) Math.round(totalSeconds * 1000.0 / TICK_LENGTH);
+        }
+        catch (NumberFormatException ignored)
+        {
+            return 0;
+        }
+    }
+
+    /**
+     * Format a signed tick delta as "+0:05" / "-0:12" for diffs against pace.
+     */
+    public static String formatDiffTime(int deltaTicks)
+    {
+        int absMillis = Math.abs(deltaTicks) * TICK_LENGTH;
+        String sign = deltaTicks < 0 ? "-" : "+";
+
+        return String.format("%s%d:%02d",
+                sign,
+                TimeUnit.MILLISECONDS.toMinutes(absMillis) % TimeUnit.HOURS.toMinutes(1),
+                TimeUnit.MILLISECONDS.toSeconds(absMillis) % TimeUnit.MINUTES.toSeconds(1));
+    }
+
+    /**
+     * Look up the user-configured pace (in ticks) for a given room name.
+     * Room names come from the boss labels passed into the infoboxes ("Maiden", "Bloat", ...).
+     */
+    public static int paceTicksForRoom(TheatreQOLConfig config, String roomName)
+    {
+        if (roomName == null)
+        {
+            return 0;
+        }
+
+        switch (roomName)
+        {
+            case "Maiden": return parsePaceTicks(config.maidenPace());
+            case "Bloat": return parsePaceTicks(config.bloatPace());
+            case "Nylocas": return parsePaceTicks(config.nylocasPace());
+            case "Sotetseg": return parsePaceTicks(config.sotetsegPace());
+            case "Xarpus": return parsePaceTicks(config.xarpusPace());
+            case "Verzik": return parsePaceTicks(config.verzikPace());
+            default: return 0;
+        }
+    }
+
+    public static RoomInfoBox createInfoBox(TheatreQOLPlugin plugin, TheatreQOLConfig config, BufferedImage image, String bossName, int roomTicks, String tooltip)
+    {
+        int paceTicks = paceTicksForRoom(config, bossName);
+        return new RoomInfoBox(image, plugin, config, bossName, roomTicks, paceTicks, tooltip);
     }
 }

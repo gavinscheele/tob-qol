@@ -281,7 +281,7 @@ public class BloatHandler extends RoomHandler
 			}
 
 
-			bloatInfoBox = RoomInfoUtil.createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Bloat", roomTime, tooltip.toString());
+			bloatInfoBox = RoomInfoUtil.createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Bloat", dataHandler.FindValue("Room"), tooltip.toString());
 			plugin.infoBoxManager.addInfoBox(bloatInfoBox);
 		}
 

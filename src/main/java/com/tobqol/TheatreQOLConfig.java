@@ -34,6 +34,7 @@ import com.tobqol.config.SupplyChestPreference;
 import com.tobqol.config.SurgePotionPreference;
 import com.tobqol.config.font.FontStyles;
 import com.tobqol.config.font.FontTypes;
+import com.tobqol.config.times.PaceDisplayType;
 import com.tobqol.config.times.TimeDisplayType;
 import com.tobqol.rooms.nylocas.config.NylocasObjects;
 import com.tobqol.rooms.sotetseg.config.SotetsegInstanceTimerTypes;
@@ -969,6 +970,117 @@ public interface TheatreQOLConfig extends Config
 	default boolean displayTotalTime()
 	{
 		return false;
+	}
+
+	@ConfigItem(
+			name = "Pace Display Mode",
+			keyName = "paceDisplayMode",
+			description = "- How to display each room's time on the infobox relative to its configured pace<br>" +
+					"* Absolute: original room time (e.g. 1:23)<br>" +
+					"* Diff from Pace: signed difference vs pace (e.g. +5 / -12)<br>" +
+					"* Absolute & Diff: both, separated (e.g. 1:23 +5)",
+			position = 7,
+			section = TIME_SECTION
+	)
+	default PaceDisplayType paceDisplayMode()
+	{
+		return PaceDisplayType.ABSOLUTE;
+	}
+
+	@ConfigItem(
+			name = "Maiden Pace",
+			keyName = "maidenPace",
+			description = "- Expected Maiden completion time as m:ss (e.g. 1:30). Leave blank to disable pace tracking for this room.",
+			position = 8,
+			section = TIME_SECTION
+	)
+	default String maidenPace()
+	{
+		return "";
+	}
+
+	@ConfigItem(
+			name = "Bloat Pace",
+			keyName = "bloatPace",
+			description = "- Expected Bloat completion time as m:ss (e.g. 1:30). Leave blank to disable pace tracking for this room.",
+			position = 9,
+			section = TIME_SECTION
+	)
+	default String bloatPace()
+	{
+		return "";
+	}
+
+	@ConfigItem(
+			name = "Nylocas Pace",
+			keyName = "nylocasPace",
+			description = "- Expected Nylocas completion time as m:ss (e.g. 3:20). Leave blank to disable pace tracking for this room.",
+			position = 10,
+			section = TIME_SECTION
+	)
+	default String nylocasPace()
+	{
+		return "";
+	}
+
+	@ConfigItem(
+			name = "Sotetseg Pace",
+			keyName = "sotetsegPace",
+			description = "- Expected Sotetseg completion time as m:ss (e.g. 2:00). Leave blank to disable pace tracking for this room.",
+			position = 11,
+			section = TIME_SECTION
+	)
+	default String sotetsegPace()
+	{
+		return "";
+	}
+
+	@ConfigItem(
+			name = "Xarpus Pace",
+			keyName = "xarpusPace",
+			description = "- Expected Xarpus completion time as m:ss (e.g. 1:30). Leave blank to disable pace tracking for this room.",
+			position = 12,
+			section = TIME_SECTION
+	)
+	default String xarpusPace()
+	{
+		return "";
+	}
+
+	@ConfigItem(
+			name = "Verzik Pace",
+			keyName = "verzikPace",
+			description = "- Expected Verzik completion time as m:ss (e.g. 2:30). Leave blank to disable pace tracking for this room.",
+			position = 13,
+			section = TIME_SECTION
+	)
+	default String verzikPace()
+	{
+		return "";
+	}
+
+	@ConfigItem(
+			name = "Target Completion Time",
+			keyName = "targetCompletionTime",
+			description = "- Target total raid completion time as m:ss (e.g. 12:30). After Xarpus, an infobox shows the Verzik time required to hit this target.",
+			position = 14,
+			section = TIME_SECTION
+	)
+	default String targetCompletionTime()
+	{
+		return "";
+	}
+
+	@ConfigItem(
+			name = "Display Verzik Target",
+			keyName = "displayVerzikTarget",
+			description = "- After Xarpus completes, show an infobox with the Verzik time required to hit the target completion time.",
+			position = 15,
+			section = TIME_SECTION
+	)
+	default boolean displayVerzikTarget()
+	{
+		return true;
 	}
 
 	/**

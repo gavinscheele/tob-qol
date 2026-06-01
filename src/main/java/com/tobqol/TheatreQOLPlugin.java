@@ -52,7 +52,9 @@ import com.tobqol.rooms.sotetseg.SotetsegHandler;
 import com.tobqol.rooms.verzik.VerzikHandler;
 import com.tobqol.rooms.xarpus.XarpusHandler;
 import com.tobqol.timetracking.RoomDataHandler;
+import com.tobqol.timetracking.RoomInfoUtil;
 import com.tobqol.timetracking.TotalTimeInfoBox;
+import com.tobqol.timetracking.VerzikTargetInfoBox;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.*;
@@ -183,6 +185,8 @@ public class TheatreQOLPlugin extends Plugin
 
 	private TotalTimeInfoBox totalTimeInfoBox;
 
+	private VerzikTargetInfoBox verzikTargetInfoBox;
+
 	private boolean darknessHidden;
 
 	@Getter
@@ -296,10 +300,11 @@ public class TheatreQOLPlugin extends Plugin
 			}
 		}
 
-		// Remove total time infobox when leaving raid or resetting
+		// Remove total time / Verzik target infoboxes when leaving raid or resetting
 		if (instanceService.getRaidStatus() <= 1)
 		{
 			removeTotalTimeInfoBox();
+			removeVerzikTargetInfoBox();
 		}
 
 		if (global)
@@ -318,6 +323,7 @@ public class TheatreQOLPlugin extends Plugin
 			eventManager.getInstance().reset();
 			dataHandler.resetTotalTime();
 			removeTotalTimeInfoBox();
+			removeVerzikTargetInfoBox();
 		}
 	}
 
@@ -936,23 +942,24 @@ public class TheatreQOLPlugin extends Plugin
 
 	public void updateTotalTimeInfoBox()
 	{
+		// Always accumulate so downstream features (Verzik target) see an accurate total
+		// regardless of whether the user has the Total Time infobox enabled.
+		dataHandler.addRoomTimeToTotal();
+
 		if (!config.displayTotalTime())
 		{
 			removeTotalTimeInfoBox();
 			return;
 		}
 
-		// Add current room time to total if room is completed
-		dataHandler.addRoomTimeToTotal();
-
 		// Create or update the total time infobox
 		removeTotalTimeInfoBox();
-		
+
 		if (dataHandler.getTotalTime() > 0)
 		{
-			String totalTimeFormatted = com.tobqol.timetracking.RoomInfoUtil.formatTime(dataHandler.getTotalTime());
+			String totalTimeFormatted = RoomInfoUtil.formatTime(dataHandler.getTotalTime());
 			String tooltip = "Challenge Time";
-			
+
 			totalTimeInfoBox = new TotalTimeInfoBox(
 					itemManager.getImage(ItemID.WATCH),
 				this,
@@ -960,7 +967,7 @@ public class TheatreQOLPlugin extends Plugin
 				totalTimeFormatted,
 				tooltip
 			);
-			
+
 			infoBoxManager.addInfoBox(totalTimeInfoBox);
 		}
 	}
@@ -971,6 +978,60 @@ public class TheatreQOLPlugin extends Plugin
 		{
 			infoBoxManager.removeInfoBox(totalTimeInfoBox);
 			totalTimeInfoBox = null;
+		}
+	}
+
+	/**
+	 * Shown after Xarpus completes: displays the Verzik time needed to hit the user's
+	 * configured target completion time. Call after {@link #updateTotalTimeInfoBox()}
+	 * so {@code dataHandler.getTotalTime()} reflects time through Xarpus.
+	 */
+	public void updateVerzikTargetInfoBox()
+	{
+		if (!config.displayVerzikTarget())
+		{
+			removeVerzikTargetInfoBox();
+			return;
+		}
+
+		int targetTicks = RoomInfoUtil.parsePaceTicks(config.targetCompletionTime());
+		if (targetTicks <= 0)
+		{
+			removeVerzikTargetInfoBox();
+			return;
+		}
+
+		int elapsedTicks = dataHandler.getTotalTime();
+		int neededTicks = targetTicks - elapsedTicks;
+
+		String tooltip = "Verzik time needed for target</br>"
+				+ "Target - " + RoomInfoUtil.formatTime(targetTicks) + "</br>"
+				+ "Elapsed - " + RoomInfoUtil.formatTime(elapsedTicks);
+
+		if (neededTicks <= 0)
+		{
+			tooltip += "</br>Behind target by " + RoomInfoUtil.formatTime(-neededTicks);
+		}
+
+		removeVerzikTargetInfoBox();
+
+		verzikTargetInfoBox = new VerzikTargetInfoBox(
+				itemManager.getImage(ItemID.WATCH),
+				this,
+				config,
+				neededTicks,
+				tooltip
+		);
+
+		infoBoxManager.addInfoBox(verzikTargetInfoBox);
+	}
+
+	private void removeVerzikTargetInfoBox()
+	{
+		if (verzikTargetInfoBox != null)
+		{
+			infoBoxManager.removeInfoBox(verzikTargetInfoBox);
+			verzikTargetInfoBox = null;
 		}
 	}
 }
