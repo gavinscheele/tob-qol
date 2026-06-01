@@ -636,7 +636,7 @@ public class NylocasHandler extends RoomHandler
 				tooltip = "Complete - " + formatTime(dataHandler.FindValue("Room")) + "*";
 			}
 
-			nylocasInfoBox = createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Nylocas", formatTime(dataHandler.FindValue("Room")), tooltip);
+			nylocasInfoBox = createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Nylocas", dataHandler.FindValue("Room"), tooltip);
 			infoBoxManager.addInfoBox(nylocasInfoBox);
 		}
 

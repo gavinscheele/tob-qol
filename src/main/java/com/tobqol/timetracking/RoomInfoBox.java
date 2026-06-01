@@ -27,6 +27,7 @@ package com.tobqol.timetracking;
 
 import com.tobqol.TheatreQOLConfig;
 import com.tobqol.TheatreQOLPlugin;
+import com.tobqol.config.times.PaceDisplayType;
 import net.runelite.client.ui.overlay.infobox.InfoBox;
 import net.runelite.client.ui.overlay.infobox.InfoBoxPriority;
 import org.apache.commons.lang3.StringUtils;
@@ -34,19 +35,24 @@ import org.apache.commons.lang3.StringUtils;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
+import static com.tobqol.timetracking.RoomInfoUtil.formatDiffTime;
+import static com.tobqol.timetracking.RoomInfoUtil.formatTime;
+
 public class RoomInfoBox extends InfoBox
 {
     private final TheatreQOLConfig config;
     private final String room;
-    private final String time;
-    private final String tooltip;
+    private final int roomTicks;
+    private final int paceTicks;
+    private final String baseTooltip;
 
     public RoomInfoBox(
             BufferedImage image,
             TheatreQOLPlugin plugin,
             TheatreQOLConfig config,
             String room,
-            String time,
+            int roomTicks,
+            int paceTicks,
             String tooltip
     )
     {
@@ -54,8 +60,9 @@ public class RoomInfoBox extends InfoBox
 
         this.config = config;
         this.room = room;
-        this.time = time;
-        this.tooltip = tooltip;
+        this.roomTicks = roomTicks;
+        this.paceTicks = paceTicks;
+        this.baseTooltip = tooltip;
 
         setPriority(InfoBoxPriority.LOW);
     }
@@ -69,29 +76,61 @@ public class RoomInfoBox extends InfoBox
     @Override
     public String getText()
     {
-        return getTime(true);
+        String absolute = StringUtils.substringBefore(formatTime(roomTicks), ".");
+
+        if (paceTicks <= 0)
+        {
+            return absolute;
+        }
+
+        PaceDisplayType mode = config.paceDisplayMode();
+        int delta = roomTicks - paceTicks;
+
+        switch (mode)
+        {
+            case DIFF:
+                return formatDiffTime(delta);
+            case BOTH:
+                return absolute + " " + formatDiffTime(delta);
+            case ABSOLUTE:
+            default:
+                return absolute;
+        }
     }
 
     @Override
     public Color getTextColor()
     {
-        return Color.GREEN;
+        if (paceTicks <= 0)
+        {
+            return Color.GREEN;
+        }
+
+        return roomTicks <= paceTicks ? Color.GREEN : Color.RED;
     }
 
     @Override
     public String getTooltip()
     {
-        return tooltip;
+        if (paceTicks <= 0)
+        {
+            return baseTooltip;
+        }
+
+        String paceLine = "Pace - " + formatTime(paceTicks)
+                + " (" + formatDiffTime(roomTicks - paceTicks) + ")";
+
+        if (baseTooltip == null || baseTooltip.isEmpty())
+        {
+            return paceLine;
+        }
+
+        return baseTooltip + "</br>" + paceLine;
     }
 
     @Override
     public boolean render()
     {
         return config.displayRoomTimes().isInfobox();
-    }
-
-    private String getTime(boolean simple)
-    {
-        return simple ? StringUtils.substringBefore(time, ".") : time;
     }
 }

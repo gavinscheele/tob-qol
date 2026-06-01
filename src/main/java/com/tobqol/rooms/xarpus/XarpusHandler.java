@@ -356,12 +356,15 @@ public class XarpusHandler extends RoomHandler
 				tooltip = "Complete - " + formatTime(dataHandler.FindValue("Room")) + "*";
 			}
 
-			xarpuInfoBox = createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Xarpus", formatTime(dataHandler.FindValue("Room")), tooltip);
+			xarpuInfoBox = createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Xarpus", dataHandler.FindValue("Room"), tooltip);
 			infoBoxManager.addInfoBox(xarpuInfoBox);
 		}
 
-		// Update total time infobox
+		// Update total time infobox (this also accumulates totalTime through Xarpus)
 		plugin.updateTotalTimeInfoBox();
+
+		// Show the Verzik time required to hit the user's target completion time
+		plugin.updateVerzikTargetInfoBox();
 	}
 
 	private void sendChatTimes()

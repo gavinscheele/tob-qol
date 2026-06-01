@@ -554,7 +554,7 @@ public class SotetsegHandler extends RoomHandler
 				tooltip = "Complete - " + formatTime(dataHandler.FindValue("Room")) + "*";
 			}
 
-			sotetsegInfoBox = createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Sotetseg", formatTime(dataHandler.FindValue("Room")), tooltip);
+			sotetsegInfoBox = createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Sotetseg", dataHandler.FindValue("Room"), tooltip);
 			infoBoxManager.addInfoBox(sotetsegInfoBox);
 		}
 

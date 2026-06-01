@@ -462,7 +462,7 @@ public class VerzikHandler extends RoomHandler
 				tooltip = "Complete - " + formatTime(dataHandler.FindValue("Room")) + "*";
 			}
 
-			verzikInfoBox = createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Verzik", formatTime(dataHandler.FindValue("Room")), tooltip);
+			verzikInfoBox = createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Verzik", dataHandler.FindValue("Room"), tooltip);
 			infoBoxManager.addInfoBox(verzikInfoBox);
 		}
 

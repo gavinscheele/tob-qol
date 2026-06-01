@@ -449,7 +449,7 @@ public class MaidenHandler extends RoomHandler
 				tooltip = "Complete - " + formatTime(dataHandler.FindValue("Room")) + "*";
 			}
 
-			maidenInfoBox = createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Maiden", formatTime(dataHandler.FindValue("Room")), tooltip);
+			maidenInfoBox = createInfoBox(plugin, config, itemManager.getImage(BOSS_IMAGE), "Maiden", dataHandler.FindValue("Room"), tooltip);
 			infoBoxManager.addInfoBox(maidenInfoBox);
 		}
 
